@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public final class WorldState {
 
+    private static final int CHECKPOINT_BYTES = Long.BYTES * 2 + Float.BYTES * 2 + Integer.BYTES * 2;
     private static final long RETAIN_MILLIS = 120_000L;
     private static final long INPUT_MILLIS = 45L;
     private static final float SIGHT_RADIUS = 155f;
@@ -51,13 +52,14 @@ public final class WorldState {
         var explorer = explorers.computeIfAbsent(identity, Explorer::new);
         synchronized (explorer) {
             if (explorer.position == null && !restore(explorer)) {
-                return new Snapshot(null, directory.mask(), "Waiting for your zone", "");
+                return new Snapshot(null, directory.mask(), "Waiting for your zone", "", explorer.color);
             }
             Position position = explorer.position;
             int index = WorldLayout.zone(position.x(), position.y());
             ZoneLease from = directory.route(index);
             if (from == null) {
-                return new Snapshot(position, directory.mask(), WorldLayout.name(index) + " is unavailable", "");
+                return new Snapshot(position, directory.mask(), WorldLayout.name(index) + " is unavailable",
+                        "", explorer.color);
             }
             boolean accepted = now - explorer.lastInput >= INPUT_MILLIS;
             explorer.lastSeen = now;
@@ -99,7 +101,8 @@ public final class WorldState {
                 byId.put(explorer.id, explorer);
                 presence.put(new WorldEntity(explorer.id, 1, position.x(), position.y(), 0, 0, 0));
             }
-            return new Snapshot(position, directory.mask(), message, nearby(position, identity, SIGHT_RADIUS, now));
+            return new Snapshot(position, directory.mask(), message,
+                    nearby(position, identity, SIGHT_RADIUS, now), explorer.color);
         }
     }
 
@@ -115,7 +118,7 @@ public final class WorldState {
         }
         if (owner.isEmpty()) {
             var position = new Position(WorldLayout.SPAWN + 16, WorldLayout.SPAWN, 0, 0);
-            explorer.revision = store.checkpoint(lease, explorer.id, 0, encode(explorer.identity, position));
+            explorer.revision = store.checkpoint(lease, explorer.id, 0, encode(explorer, position));
             explorer.position = position;
         } else {
             var saved = store.load(lease, explorer.id).orElseThrow();
@@ -130,13 +133,17 @@ public final class WorldState {
                     store.acknowledgeArrival(lease, arrival);
                 }
             }
-            explorer.position = new Position(data.getFloat(), data.getFloat(), data.getInt(), 0);
+            var position = new Position(data.getFloat(), data.getFloat(), data.getInt(), 0);
+            if (data.remaining() >= Integer.BYTES) {
+                explorer.color = data.getInt();
+            }
+            explorer.position = position;
         }
         return true;
     }
 
     private void save(Explorer explorer, Position position, ZoneLease from, ZoneLease into) throws SQLException {
-        byte[] payload = encode(explorer.identity, position);
+        byte[] payload = encode(explorer, position);
         try {
             if (from.zoneId().equals(into.zoneId())) {
                 explorer.revision = store.checkpoint(from, explorer.id, explorer.revision, payload);
@@ -209,16 +216,16 @@ public final class WorldState {
         return x * x + y * y <= radius * radius;
     }
 
-    private static byte[] encode(String identity, Position position) {
-        UUID key = UUID.fromString(identity);
-        return ByteBuffer.allocate(28).putLong(key.getMostSignificantBits()).putLong(key.getLeastSignificantBits())
-                .putFloat(position.x()).putFloat(position.y()).putInt(position.lights()).array();
+    private static byte[] encode(Explorer explorer, Position position) {
+        return ByteBuffer.allocate(CHECKPOINT_BYTES)
+                .putLong(explorer.key.getMostSignificantBits()).putLong(explorer.key.getLeastSignificantBits())
+                .putFloat(position.x()).putFloat(position.y()).putInt(position.lights()).putInt(explorer.color).array();
     }
 
     record Position(float x, float y, int lights, long waveUntil) {
     }
 
-    record Snapshot(Position position, int mask, String message, String nearby) {
+    record Snapshot(Position position, int mask, String message, String nearby, int color) {
     }
 
     private static final class Explorer {
@@ -226,7 +233,7 @@ public final class WorldState {
         private final String identity;
         private final UUID key;
         private final long id;
-        private final int color;
+        private volatile int color;
         private volatile Position position;
         private volatile long lastSeen = System.currentTimeMillis() - INPUT_MILLIS;
         private long lastInput;

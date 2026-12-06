@@ -4,14 +4,12 @@ import com.tenio.common.data.DataCollection;
 import com.tenio.core.command.client.AbstractClientCommandHandler;
 import com.tenio.core.command.client.ExecutionMode;
 import com.tenio.core.entity.Player;
-import com.tenio.myworld.shared.PlayerColor;
 import com.tenio.myworld.shared.Protocol;
 import com.tenio.myworld.shared.WorldLayout;
 import com.tenio.spring.boot.annotation.ClientCommand;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.UUID;
 
 /** Runs movement and world interactions in Core's session execution lane. */
 @ClientCommand(value = Protocol.INPUT, name = "World input", execution = ExecutionMode.SESSION,
@@ -43,13 +41,12 @@ public final class WorldInputCommand extends AbstractClientCommandHandler<Player
                 var position = state.position();
                 ready = position != null && directory.route(WorldLayout.zone(position.x(), position.y())) != null;
             } catch (IOException | SQLException | IllegalStateException failure) {
-                state = new WorldState.Snapshot(null, directory.mask(), "Zone connection interrupted", "");
+                state = new WorldState.Snapshot(null, directory.mask(), "Zone connection interrupted", "", 0);
             } catch (InterruptedException stopped) {
                 Thread.currentThread().interrupt();
                 return;
             }
-            int color = PlayerColor.fromIdentity(UUID.fromString(player.getIdentity()));
-            var packet = WorldMessages.state(session.isWebSocket(), state, ready, color);
+            var packet = WorldMessages.state(session.isWebSocket(), state, ready);
             var outgoing = response().setContent(packet).setRecipientSession(session);
             if (ready) {
                 outgoing.write();

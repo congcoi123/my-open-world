@@ -190,7 +190,10 @@ public final class WorldGame extends ApplicationAdapter {
                         }
                         hasPosition = true;
                     }
-                    Color.rgb888ToColor(playerColor, message.getInteger("color"));
+                    int color = message.getInteger("color");
+                    if (color > 0) {
+                        setRgb(playerColor, color);
+                    }
                     lights = message.getInteger("lights");
                     String next = message.getString("note");
                     if (!next.isEmpty()) {
@@ -404,8 +407,14 @@ public final class WorldGame extends ApplicationAdapter {
     }
 
     private static Color rgb(int color) {
-        return new Color(((color >> 16) & 255) / 255f, ((color >> 8) & 255) / 255f,
-                (color & 255) / 255f, 1);
+        var result = new Color();
+        setRgb(result, color);
+        return result;
+    }
+
+    private static void setRgb(Color target, int color) {
+        Color.rgb888ToColor(target, color);
+        target.a = 1f;
     }
 
     @Override
