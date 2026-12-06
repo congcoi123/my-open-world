@@ -35,7 +35,7 @@ final class WorldMessages {
         return ZeroUtility.newZeroMap().putByte("op", Protocol.STATUS).putInteger("mask", mask);
     }
 
-    static DataCollection state(boolean browser, WorldState.Snapshot state, boolean ready) {
+    static DataCollection state(boolean browser, WorldState.Snapshot state, boolean ready, int color) {
         WorldState.Position position = state.position();
         float x = position == null ? -1 : position.x();
         float y = position == null ? -1 : position.y();
@@ -43,10 +43,10 @@ final class WorldMessages {
         if (browser) {
             return MsgPackMap.newInstance().putByte("op", Protocol.STATE).putInteger("mask", state.mask())
                     .putBoolean("ready", ready).putFloat("x", x).putFloat("y", y).putInteger("lights", lights)
-                    .putString("note", state.message()).putString("peers", state.nearby());
+                    .putInteger("color", color).putString("note", state.message()).putString("peers", state.nearby());
         }
         return ZeroUtility.newZeroMap().putByte("op", Protocol.STATE).putInteger("mask", state.mask())
                 .putBoolean("ready", ready).putFloat("x", x).putFloat("y", y).putInteger("lights", lights)
-                .putString("note", state.message()).putString("peers", state.nearby());
+                .putInteger("color", color).putString("note", state.message()).putString("peers", state.nearby());
     }
 }

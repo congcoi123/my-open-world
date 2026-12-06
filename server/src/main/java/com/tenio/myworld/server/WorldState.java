@@ -2,6 +2,7 @@ package com.tenio.myworld.server;
 
 import com.tenio.engine.world.SpatialHash;
 import com.tenio.engine.world.WorldEntity;
+import com.tenio.myworld.shared.PlayerColor;
 import com.tenio.myworld.shared.WorldLayout;
 import com.tenio.openworld.TransferRequest;
 import com.tenio.openworld.WorldStore;
@@ -170,7 +171,8 @@ public final class WorldState {
                         && directory.route(WorldLayout.zone(state.x(), state.y())) != null
                         && near(origin, state, radius)) {
                     result.append((int) state.x()).append(',').append((int) state.y()).append(',')
-                            .append(state.waveUntil() > now ? 1 : 0).append(';');
+                            .append(state.waveUntil() > now ? 1 : 0).append(',')
+                            .append(other.color).append(';');
                     count++;
                     if (count == MAX_NEARBY) {
                         break;
@@ -224,6 +226,7 @@ public final class WorldState {
         private final String identity;
         private final UUID key;
         private final long id;
+        private final int color;
         private volatile Position position;
         private volatile long lastSeen = System.currentTimeMillis() - INPUT_MILLIS;
         private long lastInput;
@@ -232,6 +235,7 @@ public final class WorldState {
         private Explorer(String identity) {
             this.identity = identity;
             this.key = UUID.fromString(identity);
+            this.color = PlayerColor.fromIdentity(key);
             this.id = (key.getLeastSignificantBits() & Long.MAX_VALUE) | 1L;
         }
     }

@@ -24,7 +24,8 @@ public final class WorldSessionHandler extends AbstractHandler
     @Override
     public Optional<Player> onPlayerConnectionRetry(Session session, DataCollection message) {
         String identity = identity(message);
-        return identity == null ? Optional.empty() : api().getPlayerByIdentity(identity);
+        return identity == null ? Optional.empty() : api().getPlayerByIdentity(identity)
+                .filter(player -> player.getSession().isEmpty());
     }
 
     @Override

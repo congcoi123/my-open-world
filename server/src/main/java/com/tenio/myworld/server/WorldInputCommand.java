@@ -4,12 +4,14 @@ import com.tenio.common.data.DataCollection;
 import com.tenio.core.command.client.AbstractClientCommandHandler;
 import com.tenio.core.command.client.ExecutionMode;
 import com.tenio.core.entity.Player;
+import com.tenio.myworld.shared.PlayerColor;
 import com.tenio.myworld.shared.Protocol;
 import com.tenio.myworld.shared.WorldLayout;
 import com.tenio.spring.boot.annotation.ClientCommand;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.UUID;
 
 /** Runs movement and world interactions in Core's session execution lane. */
 @ClientCommand(value = Protocol.INPUT, name = "World input", execution = ExecutionMode.SESSION,
@@ -46,7 +48,8 @@ public final class WorldInputCommand extends AbstractClientCommandHandler<Player
                 Thread.currentThread().interrupt();
                 return;
             }
-            var packet = WorldMessages.state(session.isWebSocket(), state, ready);
+            int color = PlayerColor.fromIdentity(UUID.fromString(player.getIdentity()));
+            var packet = WorldMessages.state(session.isWebSocket(), state, ready, color);
             var outgoing = response().setContent(packet).setRecipientSession(session);
             if (ready) {
                 outgoing.write();

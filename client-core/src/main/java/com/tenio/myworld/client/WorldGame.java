@@ -29,7 +29,7 @@ public final class WorldGame extends ApplicationAdapter {
     private static final int TILE = 16;
     private static final Color PAPER = Color.valueOf("fae9b9");
     private static final Color MINT = Color.valueOf("e8ff7c");
-    private static final Color PEER = Color.valueOf("f7adff");
+    private static final Peer[] NO_PEERS = new Peer[0];
     private final NetworkTransport gameplay;
     private final NetworkTransport map;
     private final String host;
@@ -58,7 +58,8 @@ public final class WorldGame extends ApplicationAdapter {
     private int mask;
     private int lights;
     private String note = "Connecting to Elderheart";
-    private float[][] peers = new float[0][];
+    private final Color playerColor = new Color(PAPER);
+    private Peer[] peers = NO_PEERS;
 
     /**
      * Creates a shared game with separate gameplay and status connections.
@@ -128,7 +129,7 @@ public final class WorldGame extends ApplicationAdapter {
         silence += delta;
         if (online && silence > 4f) {
             online = false;
-            peers = new float[0][];
+            peers = NO_PEERS;
             note = "Reconnecting to your zone";
         }
         if (!mapReady && mapRetry <= 0) {
@@ -189,6 +190,7 @@ public final class WorldGame extends ApplicationAdapter {
                         }
                         hasPosition = true;
                     }
+                    Color.rgb888ToColor(playerColor, message.getInteger("color"));
                     lights = message.getInteger("lights");
                     String next = message.getString("note");
                     if (!next.isEmpty()) {
@@ -207,7 +209,7 @@ public final class WorldGame extends ApplicationAdapter {
                 } else {
                     online = false;
                     retryTimer = RETRY_SECONDS;
-                    peers = new float[0][];
+                    peers = NO_PEERS;
                 }
             }
 
@@ -218,19 +220,21 @@ public final class WorldGame extends ApplicationAdapter {
         };
     }
 
-    private static float[][] parsePeers(String encoded) {
+    private static Peer[] parsePeers(String encoded) {
         if (encoded.isEmpty()) {
-            return new float[0][];
+            return NO_PEERS;
         }
         String[] rows = encoded.split(";");
-        var result = new float[rows.length][3];
+        var result = new Peer[rows.length];
         for (int index = 0; index < rows.length; index++) {
             String[] fields = rows[index].split(",");
-            for (int field = 0; field < 3; field++) {
-                result[index][field] = Integer.parseInt(fields[field]);
-            }
+            result[index] = new Peer(Integer.parseInt(fields[0]), Integer.parseInt(fields[1]),
+                    "1".equals(fields[2]), rgb(Integer.parseInt(fields[3])));
         }
         return result;
+    }
+
+    private record Peer(int x, int y, boolean waving, Color color) {
     }
 
     private static boolean pressed(int first, int second) {
@@ -283,14 +287,14 @@ public final class WorldGame extends ApplicationAdapter {
             float py = screenY(zone / WorldLayout.GRID * WorldLayout.SIZE + WorldLayout.SIZE / 2f);
             lantern(px, py, (lights & 1 << zone) != 0);
         }
-        for (float[] peer : peers) {
-            character(screenX(peer[0]), screenY(peer[1]), PEER);
-            if (peer[2] == 1) {
-                text("HELLO!", screenX(peer[0]) - 28, screenY(peer[1]) + 90, 1.7f, PAPER);
+        for (Peer peer : peers) {
+            character(screenX(peer.x()), screenY(peer.y()), peer.color());
+            if (peer.waving()) {
+                text("HELLO!", screenX(peer.x()) - 28, screenY(peer.y()) + 90, 1.7f, PAPER);
             }
         }
         if (hasPosition) {
-            character(screenX(x), screenY(y), MINT);
+            character(screenX(x), screenY(y), playerColor);
         }
     }
 
@@ -368,14 +372,17 @@ public final class WorldGame extends ApplicationAdapter {
             rect(originX, originY + line * cell - 5, cell * WorldLayout.GRID, 10, corridor);
         }
         if (hasPosition) {
-            for (float[] peer : peers) {
-                marker(originX + peer[0] * cell / WorldLayout.SIZE,
-                        originY + peer[1] * cell / WorldLayout.SIZE, PEER);
+            for (Peer peer : peers) {
+                marker(originX + peer.x() * (float) cell / WorldLayout.SIZE,
+                        originY + peer.y() * (float) cell / WorldLayout.SIZE, peer.color());
             }
-            marker(originX + x * cell / WorldLayout.SIZE, originY + y * cell / WorldLayout.SIZE, MINT);
+            float markerX = originX + x * cell / WorldLayout.SIZE;
+            float markerY = originY + y * cell / WorldLayout.SIZE;
+            rect(markerX - 9, markerY - 9, 18, 18, PAPER);
+            marker(markerX, markerY, playerColor);
         }
-        text("YOU", originX, originY - 15, 1.5f, MINT);
-        text("NEARBY", originX + 80, originY - 15, 1.5f, PEER);
+        text("YOU", originX, originY - 15, 1.5f, playerColor);
+        text("NEARBY", originX + 80, originY - 15, 1.5f, PAPER);
         text("HANDOFF CORRIDOR", originX + 192, originY - 15, 1.5f, PAPER);
         text("Move and interact across marked borders.", originX, originY - 53, 1.4f, PAPER);
     }

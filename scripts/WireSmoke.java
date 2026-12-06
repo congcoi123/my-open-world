@@ -20,14 +20,21 @@ class WireSmoke {
             require(map.mask() == 511, "All nine zones should be available");
             traveller.request(2, 0, true);
             require(traveller.state.getInteger("lights") == 16, "Elderheart lantern was not recorded");
+            int travellerColor = traveller.state.getInteger("color");
+            require(travellerColor > 0, "Missing traveller color");
             moveEast(traveller, 1026);
+            require(traveller.state.getInteger("color") == travellerColor, "Color changed during handoff");
             float saved = traveller.state.getFloat("x");
             try (Guest neighbour = new Guest(UUID.randomUUID().toString())) {
                 neighbour.request(2, 0, false);
+                int neighbourColor = neighbour.state.getInteger("color");
                 moveEast(neighbour, 1007);
                 Thread.sleep(65);
                 traveller.request(2, 0, true);
                 require(traveller.state.getString("note").contains("waved"), "Cross-border wave failed");
+                require(peerColor(traveller) == neighbourColor, "Traveller received a different neighbour color");
+                neighbour.request(2, 0, false);
+                require(peerColor(neighbour) == travellerColor, "Neighbour received a different traveller color");
                 System.out.println("STOP_ZONE");
                 deadline = System.currentTimeMillis() + 12_000;
                 do {
@@ -49,12 +56,19 @@ class WireSmoke {
                 try (Guest resumed = new Guest(identity)) {
                     resumed.request(2, 0, false);
                     require(resumed.state.getBoolean("ready"), "Session did not resume");
+                    require(resumed.state.getInteger("color") == travellerColor, "Color changed after recovery");
                     require(resumed.state.getFloat("x") == saved, "Position did not survive the restart");
                     require(resumed.state.getInteger("lights") == 16, "Lantern discovery did not survive");
                 }
             }
         }
-        System.out.println("PASS: nine zones, lantern, cross-border wave, outage, isolated recovery");
+        System.out.println("PASS: nine zones, lantern, cross-border wave, outage, isolated recovery, consistent player colors");
+    }
+
+    private static int peerColor(Guest observer) {
+        String nearby = observer.state.getString("peers");
+        require(!nearby.isEmpty(), "Expected an explorer in the corridor");
+        return Integer.parseInt(nearby.split(";")[0].split(",")[3]);
     }
 
     private static void moveEast(Guest guest, float target) throws Exception {

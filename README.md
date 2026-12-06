@@ -13,7 +13,8 @@ stop and restart.
 | M | Toggle the world map |
 | F or F11 | Fullscreen |
 
-Your marker is lime with a black outline. Nearby explorers are pink. The map shows nine named,
+Every explorer has a stable color that appears on their sprite and minimap marker for all players.
+A pale outer border identifies your marker. The map shows nine named,
 color-coded (512 × 512) zones. Pale bands mark the handoff corridors. Walk and interact across a
 border when both zones are online. A dimmed tile with **UNAVAILABLE** shows an unreachable worker.
 The 1920 × 1080 layout uses a fixed aspect ratio with letterboxing on other displays.
@@ -34,11 +35,14 @@ its guest identity. For desktop, build with Java 21 and Maven.
 ```sh
 ./install-vendor.sh
 mvn clean install
-java -jar client-desktop/target/my-open-world-desktop.jar 127.0.0.1 8032 desktop-one
+java -jar client-desktop/target/my-open-world-desktop.jar
 ```
 
 Run the vendor script from a POSIX shell with `unzip`, such as Git Bash or WSL on Windows.
-Use a different profile as the last desktop argument to start a second player.
+Run the same desktop command in a second terminal to join as another explorer. Each launch creates
+its own guest and keeps that identity through automatic reconnects. To reuse a saved explorer across
+launches, pass `127.0.0.1 8032 desktop-one` after the JAR. Use a distinct profile for each
+simultaneously running instance.
 
 ## Demonstrate a zone outage
 
