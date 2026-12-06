@@ -1,0 +1,58 @@
+name: my-open-world
+x-zone: &zone
+  image: my-open-world-server:demo
+  build:
+    context: .
+    target: server
+  init: true
+  mem_limit: 192m
+services:
+  gateway:
+    image: my-open-world-server:demo
+    build:
+      context: .
+      target: server
+      args:
+        SERVER_PROFILE: ${SERVER_PROFILE:-}
+    init: true
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:8032:8032"
+      - "127.0.0.1:8033:8033"
+    volumes:
+      - world-data:/app/data
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:8080:80"
+  zone-1:
+    <<: *zone
+    command: ["worker", "8090", "0"]
+  zone-2:
+    <<: *zone
+    command: ["worker", "8090", "1"]
+  zone-3:
+    <<: *zone
+    command: ["worker", "8090", "2"]
+  zone-4:
+    <<: *zone
+    command: ["worker", "8090", "3"]
+  zone-5:
+    <<: *zone
+    command: ["worker", "8090", "4"]
+  zone-6:
+    <<: *zone
+    command: ["worker", "8090", "5"]
+  zone-7:
+    <<: *zone
+    command: ["worker", "8090", "6"]
+  zone-8:
+    <<: *zone
+    command: ["worker", "8090", "7"]
+  zone-9:
+    <<: *zone
+    command: ["worker", "8090", "8"]
+volumes:
+  world-data:

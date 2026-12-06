@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+logs/
+
+data/
+__pycache__/
+dependency-reduced-pom.xml

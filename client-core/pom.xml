@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.tenio.myworld</groupId>
+        <artifactId>my-open-world-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>my-open-world-client-core</artifactId>
+    <name>My Open World - Shared LibGDX Client Core</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.congcoi123</groupId>
+            <artifactId>tenio-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.tenio.myworld</groupId>
+            <artifactId>my-open-world-shared</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.badlogicgames.gdx</groupId>
+            <artifactId>gdx</artifactId>
+        </dependency>
+    </dependencies>
+</project>
