@@ -1,8 +1,30 @@
 # My Open World
 
-**Walk across nine fantasy realms in one shared world.** My Open World is a 2D pixel-art multiplayer
-demo for desktop and web. It shows how TenIO can keep a shared world running while individual zones
-stop and restart.
+**Walk across nine fantasy realms in one shared world.** My Open World is a 2D pixel-art
+multiplayer demo for desktop and web, built with TenIO and LibGDX. Explore connected zones,
+discover lanterns, and meet other players. Stop and restart individual zone workers to see
+how players reconnect and recover their saved positions.
+
+## Demo
+
+![My Open World running in a browser and on desktop alongside its Docker zone containers](docs/my-open-world-demo.png)
+
+[Watch the My Open World demo on YouTube](https://youtu.be/ryV9NlVoxPs)
+
+The screenshot shows two players in Elderheart, one on the web client and one on desktop.
+Both clients show the same player colors and the nine-realm map. Docker Desktop shows the
+gateway, web client and nine zone workers running together.
+
+## TenIO projects
+
+| Project | Description |
+| --- | --- |
+| [TenIO](https://github.com/congcoi123/tenio) | Multiplayer game server framework. |
+| [TenIO Core](https://github.com/congcoi123/tenio-core) | Server networking and player sessions. |
+| [TenIO Engine](https://github.com/congcoi123/tenio-engine) | World simulation and spatial indexing. |
+| [TenIO Draw](https://github.com/tengames/tenio-draw) | Companion demo with real-time collaborative drawing on desktop and web. |
+
+[Watch the TenIO Draw demo on YouTube](https://youtu.be/_4BLv9Fzpa4)
 
 ## Play
 
@@ -118,6 +140,4 @@ The packaged server accepts `worker PORT INDEX` for direct JVM testing. Set
 The browser's MessagePack adapter uses the SDK's map representation and a bounded flat-map codec
 because the general SDK codec reaches a JVM-only API in TeaVM.
 
-## Media
-
-Screenshot and gameplay video slots are reserved for the project captures.
+> Happy Coding
